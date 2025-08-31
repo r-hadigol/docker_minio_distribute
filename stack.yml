@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  minio1:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin12345
+    command: server http://ubuntu-01/data http://ubuntu-02/data http://ubuntu-03/data http://ubuntu-04/data --console-address ":9001"
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ubuntu-01
+    volumes:
+      - minio1:/data
+    networks:
+      - webnet
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  minio2:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin12345
+    command: server http://ubuntu-01/data http://ubuntu-02/data http://ubuntu-03/data http://ubuntu-04/data --console-address ":9001"
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ubuntu-02
+    volumes:
+      - minio2:/data
+    networks:
+      - webnet
+
+  minio3:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin12345
+    command: server http://ubuntu-01/data http://ubuntu-02/data http://ubuntu-03/data http://ubuntu-04/data --console-address ":9001"
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ubuntu-03
+    volumes:
+      - minio3:/data
+    networks:
+      - webnet
+
+  minio4:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: admin12345
+    command: server http://ubuntu-01/data http://ubuntu-02/data http://ubuntu-03/data http://ubuntu-04/data --console-address ":9001"
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname == ubuntu-04
+    volumes:
+      - minio4:/data
+    networks:
+      - webnet
+
+volumes:
+  minio1:
+  minio2:
+  minio3:
+  minio4:
+
+networks:
+  webnet:
+    external: true
+

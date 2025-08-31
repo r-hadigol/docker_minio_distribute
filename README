@@ -1,0 +1,61 @@
+# MinIO Distributed Setup with Docker Swarm
+
+This repository contains a Docker Compose configuration to deploy a **distributed MinIO cluster** using Docker Swarm across 4 nodes.
+
+## Overview
+
+MinIO is a high-performance, S3-compatible object storage. This setup allows you to run a **fault-tolerant, distributed MinIO environment** on four nodes, ideal for testing or backup purposes.
+
+- **Number of Nodes:** 4
+- **Replica per Node:** 1
+- **Volumes:** Each node has a dedicated volume for persistent data
+- **Network:** All nodes are connected via a Docker Swarm overlay network (`webnet`)
+
+## Services
+
+| Service | Node      | Ports         | Description                        |
+|---------|----------|---------------|------------------------------------|
+| minio1  | ubuntu-01 | 9000, 9001    | Main MinIO node + Web console      |
+| minio2  | ubuntu-02 | -             | Distributed storage node           |
+| minio3  | ubuntu-03 | -             | Distributed storage node           |
+| minio4  | ubuntu-04 | -             | Distributed storage node           |
+
+## Environment Variables
+
+- `MINIO_ROOT_USER`: Root username for MinIO (`admin`)
+- `MINIO_ROOT_PASSWORD`: Root password (`admin12345`)
+
+## Running the Cluster
+
+1. Ensure all nodes are part of the same **Docker Swarm** and the overlay network `webnet` exists:
+
+docker network create --driver overlay webnet
+
+## Basic MinIO Commands (using mc - MinIO Client)
+
+# To install related tools to interact with MINIO
+wget https://dl.min.io/client/mc/release/linux-amd64/mc
+chmod +x mc
+sudo mv mc /usr/local/bin/
+
+# Configure MinIO Client
+mc alias set myminio http://<host-ip>:9000 admin admin12345
+
+# Create a Bucket
+mc mb myminio/mybucket
+
+# Upload Files
+mc cp localfile.txt myminio/mybucket/
+
+# List Bucket Contents
+mc ls myminio/mybucket
+
+# Backup a Bucket (Export)
+mc mirror myminio/mybucket /backup/mybucket/
+
+# Restore a Bucket (Import)
+mc mirror /backup/mybucket/ myminio/mybucket
+
+##### NOTES #####
+For distributed MinIO, only one node needs port mapping for external access. Internal replication keeps data consistent across all nodes.
+Use mc for command-line management or the Web Console for visual operations.
